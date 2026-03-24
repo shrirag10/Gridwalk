@@ -1,103 +1,68 @@
-# 🚶 GRIDWALK — AMR Mission Planner v5.0
+# Gridwalk
 
-**Theta\* Any-Angle Path Planning for Industrial AMR Navigation**
+Desktop mission planner for Autonomous Mobile Robots (AMRs). Loads lidar/SLAM-generated maps, lets you place waypoints interactively, and computes smooth any-angle paths using Theta*. Built for factory floor navigation.
 
-GRIDWALK is a desktop application for planning Autonomous Mobile Robot (AMR) missions on factory floor maps. It processes lidar/SLAM-generated maps, allows interactive waypoint placement, and computes smooth any-angle paths using the **Theta\*** algorithm.
+## Features
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue?logo=python)
-![OpenCV](https://img.shields.io/badge/OpenCV-4.5+-green?logo=opencv)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+- **Theta* path planning**: Any-angle pathfinding — shorter, smoother paths than grid-locked A*
+- **Lidar map processing**: Otsu thresholding + morphological cleanup on noisy JPEG inputs
+- **Factory interior detection**: Flood-fill exterior masking keeps paths inside walls
+- **Bezier smoothing**: Corner smoothing with edge classification (Straight / Bezier / Pivot)
+- **Robot simulation**: Animate the planned mission with configurable speed
+- **DXF import**: Convert AutoCAD floor plans to raster maps
+- **Metric export**: Path coordinates in both pixel and real-world units
 
----
+## Tech Stack
 
-## ✨ Features
+- **Python**: 3.8+
+- **GUI**: Tkinter
+- **Image processing**: OpenCV, Pillow
+- **Path planning**: Custom Theta* implementation
+- **CAD import**: ezdxf
 
-| Feature | Description |
-|---------|-------------|
-| **Theta\* Path Planning** | Any-angle pathfinding producing smoother, shorter paths than grid-based A\* |
-| **Lidar Map Support** | Handles noisy JPEG lidar/SLAM maps with Otsu thresholding and automatic exterior masking |
-| **Factory Interior Detection** | Flood-fill-based exterior masking ensures paths stay inside factory walls |
-| **Interactive Waypoints** | Click-to-place waypoints with real-time validation against obstacles |
-| **Bézier Smoothing** | Path corners are smoothed with Bézier curves for realistic robot motion |
-| **Edge Classification** | Segments classified as Straight, Bézier, or Pivot for motion controller integration |
-| **DXF Import** | Convert AutoCAD DXF floor plans to raster maps |
-| **Robot Simulation** | Animate the planned mission with configurable speed and loop modes |
-| **Metric Export** | Export paths in both pixel and real-world metric coordinates |
-
-## 🏗️ Architecture
+## Architecture
 
 ```
 amr_planner/
-├── config.py          # Pipeline configuration & state
-├── models.py          # Data models (Position, Pose, Location, Edge)
-├── enums.py           # Pipeline stages, mission modes, edge types
-├── utils.py           # Shared utilities
+├── config.py               # Pipeline config and state
+├── models.py               # Position, Pose, Location, Edge
+├── enums.py                # Pipeline stages, edge types
 ├── converters/
-│   ├── dxf_converter.py    # DXF → raster image conversion
+│   ├── dxf_converter.py    # DXF -> raster
 │   └── image_cleaner.py    # JPEG noise removal, Otsu threshold
 ├── planning/
-│   └── path_planner.py     # Theta* planner, occupancy grid, safety zones
+│   ├── path_planner.py     # Theta*, occupancy grid, safety inflation
+│   └── waypoint_manager.py
 ├── simulation/
-│   └── simulator.py        # Robot mission animation
+│   └── simulator.py        # Robot animation
 └── ui/
-    ├── gui.py              # Main Tkinter application
-    └── waypoint_placer.py  # Interactive waypoint management
+    ├── gui.py              # Main Tkinter app
+    └── waypoint_placer.py  # Interactive waypoint placement
 ```
 
-## 🚀 Quick Start
+## Image Processing Pipeline
 
-### Prerequisites
+```
+Raw Lidar JPEG -> Gaussian Blur -> Otsu Threshold -> Morphological Cleanup -> Exterior Masking -> Binary Occupancy Grid
+```
 
-- Python 3.8+
-- Tkinter (usually included with Python)
-
-### Installation
+## Setup
 
 ```bash
-git clone https://github.com/shrirag10/GRIDWALK.git
-cd GRIDWALK
+git clone https://github.com/shrirag10/Gridwalk.git
+cd Gridwalk
 pip install -r requirements.txt
-```
-
-### Run
-
-```bash
 python3 main.py
 ```
 
-### Usage
+## Usage
 
-1. **Load a map** — Click *File → Open Image* and select a lidar map (`.jpg`, `.png`)
-2. **Place waypoints** — Click on the map to add navigation waypoints
-3. **Plan mission** — Click *Plan Mission* to compute Theta\* paths
-4. **Simulate** — Run the robot simulation to visualize the planned route
+1. **File -> Open Image** — load a lidar map (`.jpg`, `.png`) or DXF floor plan
+2. Click on the map to place waypoints
+3. **Plan Mission** — runs Theta* and renders the smoothed path
+4. **Simulate** — animates the robot traversing the route
 
-## 🧠 How It Works
-
-### Image Processing Pipeline
-
-```
-Raw Lidar JPEG → Gaussian Blur → Otsu Threshold → Morphological Cleanup → Exterior Masking → Binary Occupancy Map
-```
-
-- **Otsu's method** automatically finds the optimal threshold, replacing the fixed threshold that failed on noisy JPEGs
-- **Exterior masking** dilates walls to create a solid factory footprint, then flood-fills from borders to identify and exclude the exterior region
-
-### Theta\* Path Planning
-
-Unlike A\*, Theta\* checks **line-of-sight** between non-adjacent nodes, allowing paths at any angle:
-
-```
-A* Path (grid-locked):          Theta* Path (any-angle):
-  ┌──┐                            .
-  │  └──┐                          ╲
-  │     └──┐                        ╲
-  │        └──● Goal                 ● Goal
-```
-
-This produces shorter, smoother paths that are more suitable for real robot navigation.
-
-## 📋 Requirements
+## Requirements
 
 ```
 numpy>=1.21.0
@@ -107,6 +72,6 @@ Pillow>=8.3.0
 ezdxf>=0.17.0
 ```
 
-## 📄 License
+## License
 
-MIT License — see [LICENSE](LICENSE) for details.
+MIT
